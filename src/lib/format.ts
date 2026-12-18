@@ -18,4 +18,4 @@ export function prevMonth(m: string) {
   const d = new Date(y, mo - 2, 1);
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
 }
-export const MONTHS = Array.from({ length: 11 }, (_, i) => `2026-${String(11 - i).padStart(2, '0')}`);
+export const MONTHS = ['2027-02', '2027-01', '2026-12', '2026-11'];

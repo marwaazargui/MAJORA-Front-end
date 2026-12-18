@@ -1,11 +1,10 @@
 import { NavLink } from 'react-router-dom';
-import { BarChart3, FileText, LayoutDashboard, ListChecks, Settings, Wallet, WalletCards } from 'lucide-react';
+import { BarChart3, FileText, LayoutDashboard, ListChecks, WalletCards } from 'lucide-react';
 
 const links = [
   { to: '/', label: 'Dashboard', icon: LayoutDashboard },
   { to: '/transactions', label: 'Transactions', icon: ListChecks },
   { to: '/analytics', label: 'Analytics', icon: BarChart3 },
-  { to: '/budget', label: 'Budget', icon: Wallet },
   { to: '/reports', label: 'Reports', icon: FileText },
 ];
 
@@ -30,10 +29,6 @@ export default function Sidebar() {
           </NavLink>
         ))}
       </nav>
-      <button title="Settings" className="flex items-center justify-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium hover:bg-brand-50 lg:justify-start">
-        <Settings size={18} />
-        <span className="hidden lg:inline">Settings</span>
-      </button>
     </aside>
   );
 }

@@ -5,7 +5,6 @@ import { CategoryBadge } from '../components/CategoryIcon';
 import ExpenseModal from '../components/ExpenseModal';
 import ConfirmModal from '../components/ConfirmModal';
 import { useExpenses } from '../context/ExpenseContext';
-import { categories } from '../data';
 import { eur, formatDate } from '../lib/format';
 import type { Transaction } from '../types';
 
@@ -24,7 +23,7 @@ function pageList(cur: number, last: number): (number | '…')[] {
 }
 
 export default function Transactions() {
-  const { monthTx, month, setMonth, deleteTx } = useExpenses();
+  const { monthTx, month, setMonth, deleteTx, categories } = useExpenses();
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState('All Categories');
   const [page, setPage] = useState(1);

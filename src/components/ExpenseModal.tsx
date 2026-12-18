@@ -1,18 +1,17 @@
 import { FormEvent, useState } from 'react';
 import Modal, { Field } from './Modal';
-import { categories } from '../data';
 import { useExpenses } from '../context/ExpenseContext';
 import type { CategoryName, Transaction } from '../types';
 
 export default function ExpenseModal({ editing, onClose }: { editing?: Transaction | null; onClose: () => void }) {
-  const { addTx, updateTx, month } = useExpenses();
+  const { addTx, updateTx, month, categories, categoriesLoading } = useExpenses();
   const [description, setDescription] = useState(editing?.description ?? '');
   const [amount, setAmount] = useState(editing ? String(editing.amount) : '');
   const [category, setCategory] = useState<CategoryName>(editing?.category ?? 'Food');
   const [date, setDate] = useState(editing?.date ?? (month === '2026-11' ? '2026-11-23' : `${month}-01`));
   const [errors, setErrors] = useState<Record<string, string>>({});
 
-  function submit(e: FormEvent) {
+  async function submit(e: FormEvent) {
     e.preventDefault();
     const errs: Record<string, string> = {};
     const value = parseFloat(amount);
@@ -22,9 +21,13 @@ export default function ExpenseModal({ editing, onClose }: { editing?: Transacti
     setErrors(errs);
     if (Object.keys(errs).length) return;
     const data = { description: description.trim(), amount: Math.round(value * 100) / 100, category, date };
-    if (editing) updateTx({ ...data, id: editing.id });
-    else addTx(data);
-    onClose();
+    try {
+      if (editing) await updateTx({ ...data, id: editing.id });
+      else await addTx(data);
+      onClose();
+    } catch (error) {
+      setErrors({ submit: error instanceof Error ? error.message : 'Unable to save the expense.' });
+    }
   }
 
   return (
@@ -42,10 +45,14 @@ export default function ExpenseModal({ editing, onClose }: { editing?: Transacti
           </Field>
         </div>
         <Field label="Category">
-          <select className="field" value={category} onChange={(e) => setCategory(e.target.value as CategoryName)}>
-            {categories.map((c) => <option key={c.name}>{c.name}</option>)}
+          <select className="field" value={category} disabled={categoriesLoading || !categories.length}
+            onChange={(e) => setCategory(e.target.value as CategoryName)}>
+            {categoriesLoading || !categories.length
+              ? <option value={category}>{categoriesLoading ? 'Loading categories…' : 'No categories available'}</option>
+              : categories.map((c) => <option key={c.id ?? c.name} value={c.name}>{c.name}</option>)}
           </select>
         </Field>
+        {errors.submit && <p role="alert" className="mb-3 text-sm text-danger">{errors.submit}</p>}
         <div className="mt-2 flex justify-end gap-3">
           <button type="button" className="btn-outline" onClick={onClose}>Cancel</button>
           <button type="submit" className="btn-primary">{editing ? 'Save changes' : 'Add expense'}</button>
